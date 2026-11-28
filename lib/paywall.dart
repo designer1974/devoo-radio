@@ -31,14 +31,20 @@ class _PaywallPageState extends State<PaywallPage> {
   bool _busy = false;
   String? _error;
 
-  static const _benefits = [
-    (Icons.all_inclusive, 'Registrazione illimitata, anche di ore'),
-    (Icons.alarm_on, 'Registrazioni programmate: partono da sole anche ad app chiusa'),
-    (Icons.repeat, '«Ogni giorno» per il tuo programma fisso'),
-    (Icons.content_cut, 'Editor: taglia e unisci'),
-    (Icons.high_quality, 'Tutte le qualità audio, da 10 a 56 MB l\'ora'),
-    (Icons.block, 'Nessuna pubblicità'),
-  ];
+  /// Nelle versioni degli store non c'è la registrazione: Pro toglie solo la pubblicità.
+  static const _benefits = recAllowed
+      ? [
+          (Icons.all_inclusive, 'Registrazione illimitata, anche di ore'),
+          (Icons.alarm_on, 'Registrazioni programmate: partono da sole anche ad app chiusa'),
+          (Icons.repeat, '«Ogni giorno» per il tuo programma fisso'),
+          (Icons.content_cut, 'Editor: taglia e unisci'),
+          (Icons.high_quality, 'Tutte le qualità audio, da 10 a 56 MB l\'ora'),
+          (Icons.block, 'Nessuna pubblicità'),
+        ]
+      : [
+          (Icons.block, 'Nessuna pubblicità'),
+          (Icons.favorite, 'Preferiti e mappa senza interruzioni'),
+        ];
 
   @override
   void dispose() {
@@ -126,7 +132,10 @@ class _PaywallPageState extends State<PaywallPage> {
               const Icon(Icons.workspace_premium, size: 52, color: accent),
               const SizedBox(height: 6),
               Text(
-                widget.reason ?? 'Registra senza limiti, programma i tuoi programmi preferiti, niente pubblicità.',
+                widget.reason ??
+                    (recAllowed
+                        ? 'Registra senza limiti, programma i tuoi programmi preferiti, niente pubblicità.'
+                        : 'Ascolta senza pubblicità e sostieni lo sviluppo dell\'app.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15),
               ),

@@ -13,6 +13,12 @@ const appBuild = int.fromEnvironment('BUILD');
 /// «store» = store (pagamenti dello store, aggiornamenti dallo store).
 const appDist = String.fromEnvironment('DIST', defaultValue: 'site');
 
+/// La registrazione c'è solo nell'APK di devoo.it (DIST=site).
+/// Nelle versioni degli store NO: Google Play vieta le app che fanno tenere
+/// una copia locale di contenuti protetti (policy «Intellectual Property»).
+/// Si pubblica su Play con DIST=store e l'app diventa solo un lettore radio.
+const recAllowed = appDist != 'store';
+
 /// Chi ha Pro.
 /// - L'app «Devoo Radio Pro» (pacchetto .pro) ha sempre tutto: è la versione dello sviluppatore.
 /// - L'APK del sito: chiave di licenza (devoo.it/admin) o prova gratuita di 7 giorni.

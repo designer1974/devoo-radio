@@ -182,7 +182,12 @@ class _HomeShellState extends State<HomeShell> {
       builder: (context, tab, _) => Scaffold(
         body: IndexedStack(
           index: tab,
-          children: const [MapPage(), SearchPage(), FavoritesPage(), RecordingsPage()],
+          children: [
+            const MapPage(),
+            const SearchPage(),
+            const FavoritesPage(),
+            if (recAllowed) const RecordingsPage(),
+          ],
         ),
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
@@ -201,8 +206,9 @@ class _HomeShellState extends State<HomeShell> {
                     icon: Icon(Icons.favorite_border),
                     selectedIcon: Icon(Icons.favorite),
                     label: tr('Preferiti')),
-                NavigationDestination(
-                    icon: Icon(Icons.mic_none), selectedIcon: Icon(Icons.mic), label: tr('Registrate')),
+                if (recAllowed)
+                  NavigationDestination(
+                      icon: Icon(Icons.mic_none), selectedIcon: Icon(Icons.mic), label: tr('Registrate')),
               ],
             ),
           ],

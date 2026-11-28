@@ -163,11 +163,12 @@ class StationTile extends StatelessWidget {
                     if (v == 'map') showOnMap(context, station);
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(
-                        value: 'sched',
-                        child: ListTile(
-                            leading: Icon(Icons.alarm_add, color: recRed),
-                            title: Text('Programma registrazione'))),
+                    if (recAllowed)
+                      const PopupMenuItem(
+                          value: 'sched',
+                          child: ListTile(
+                              leading: Icon(Icons.alarm_add, color: recRed),
+                              title: Text('Programma registrazione'))),
                     if (station.hasGeo)
                       const PopupMenuItem(
                           value: 'map',
@@ -178,7 +179,7 @@ class StationTile extends StatelessWidget {
             ],
           ),
           onTap: () => active && p.isPlaying ? openPlayer(context) : p.play(station),
-          onLongPress: () => openScheduleEditor(context, station: station),
+          onLongPress: recAllowed ? () => openScheduleEditor(context, station: station) : null,
         );
       },
     );
@@ -437,16 +438,17 @@ class PlayerSheet extends StatelessWidget {
               Wrap(
                 alignment: WrapAlignment.center,
                 children: [
-                  TextButton.icon(
-                    icon: const Icon(Icons.alarm_add),
-                    label: const Text('Programma'),
-                    onPressed: () {
-                      final nav = Navigator.of(context);
-                      final root = nav.context;
-                      nav.pop();
-                      openScheduleEditor(root, station: s);
-                    },
-                  ),
+                  if (recAllowed)
+                    TextButton.icon(
+                      icon: const Icon(Icons.alarm_add),
+                      label: const Text('Programma'),
+                      onPressed: () {
+                        final nav = Navigator.of(context);
+                        final root = nav.context;
+                        nav.pop();
+                        openScheduleEditor(root, station: s);
+                      },
+                    ),
                   if (s.hasGeo)
                     TextButton.icon(
                       icon: const Icon(Icons.public),
@@ -475,6 +477,7 @@ class RecButton extends StatelessWidget {
       listenable: Listenable.merge([RecController.i, RadioPlayer.i]), builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
+    if (!recAllowed) return const SizedBox.shrink();
     final rec = RecController.i;
     final p = RadioPlayer.i;
     if (rec.anySaving) {
@@ -504,6 +507,7 @@ class BigRecButton extends StatelessWidget {
       listenable: Listenable.merge([RecController.i, RadioPlayer.i]), builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
+    if (!recAllowed) return const SizedBox.shrink();
     final rec = RecController.i;
     final p = RadioPlayer.i;
     if (rec.busy) return const RecBanner();
